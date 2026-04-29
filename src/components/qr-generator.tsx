@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import type QRCodeStylingType from "qr-code-styling";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,14 +10,47 @@ import { isValidAddress, type Chain } from "@/lib/validators";
 
 type Mode = "crypto" | "url";
 
+const PLACEHOLDER_DATA = "QR Code Generator";
+
 export function QrGenerator() {
   const [mode, setMode] = useState<Mode>("crypto");
   const [chain, setChain] = useState<Chain>("erc");
   const [cryptoValue, setCryptoValue] = useState("");
   const [urlValue, setUrlValue] = useState("");
 
+  const containerRef = useRef<HTMLDivElement>(null);
+  const qrRef = useRef<QRCodeStylingType | null>(null);
+
   const activeValue = mode === "crypto" ? cryptoValue : urlValue;
   const cryptoValid = cryptoValue.length === 0 || isValidAddress(chain, cryptoValue);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const { default: QRCodeStyling } = await import("qr-code-styling");
+      if (cancelled || !containerRef.current) return;
+      const qr = new QRCodeStyling({
+        width: 320,
+        height: 320,
+        type: "svg",
+        data: PLACEHOLDER_DATA,
+        dotsOptions: { color: "#000000", type: "square" },
+        backgroundOptions: { color: "#ffffff" },
+      });
+      qr.append(containerRef.current);
+      qrRef.current = qr;
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!qrRef.current) return;
+    qrRef.current.update({
+      data: activeValue.length > 0 ? activeValue : PLACEHOLDER_DATA,
+    });
+  }, [activeValue]);
 
   return (
     <div className="mx-auto w-full max-w-xl rounded-2xl border bg-card p-6 shadow-sm">
@@ -90,8 +124,8 @@ export function QrGenerator() {
         </TabsContent>
       </Tabs>
 
-      <div className="mt-6 text-sm text-muted-foreground">
-        Active value: <code>{activeValue || "(empty)"}</code>
+      <div className="mt-6 flex justify-center">
+        <div ref={containerRef} className="rounded-xl bg-white p-4 shadow-inner" />
       </div>
     </div>
   );
