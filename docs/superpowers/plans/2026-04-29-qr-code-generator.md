@@ -58,7 +58,7 @@ The current directory contains `.git/`, `.claude/`, and `docs/`. None of these c
 Run from `/Users/kyounghoonkim/QR-Code-Generator`:
 
 ```bash
-npx create-next-app@latest . \
+npx --yes create-next-app@latest . \
   --ts \
   --tailwind \
   --eslint \
@@ -66,10 +66,11 @@ npx create-next-app@latest . \
   --turbopack \
   --src-dir \
   --import-alias "@/*" \
-  --use-npm
+  --use-npm \
+  --yes
 ```
 
-If prompted "Directory is not empty, continue?" — answer **Y**.
+The trailing `--yes` auto-confirms the "directory not empty" prompt (the existing `.git/`, `.claude/`, and `docs/` are not conflicting paths, so it proceeds).
 
 Expected output: scaffolds package.json, tsconfig.json, next.config.ts, src/app/{layout.tsx,page.tsx,globals.css}, public/, etc., and runs `npm install`.
 
@@ -102,23 +103,18 @@ git commit -m "chore: bootstrap Next.js 16 app with TS, Tailwind v4, App Router"
 - Create: `src/lib/utils.ts`
 - Modify: `src/app/globals.css` (shadcn appends theme tokens)
 
-- [ ] **Step 1: Run shadcn init**
+- [ ] **Step 1: Run shadcn init non-interactively**
 
 ```bash
-npx shadcn@latest init
+npx --yes shadcn@latest init --yes --base-color neutral
 ```
 
-Accept the defaults when prompted:
-- Style: **New York** (or whatever's default — either is fine)
-- Base color: **Neutral**
-- CSS variables: **Yes**
-
-This creates `components.json`, adds `src/lib/utils.ts`, and updates `src/app/globals.css` with theme tokens.
+If the version prompt still appears, accept the latest. This creates `components.json`, adds `src/lib/utils.ts`, and updates `src/app/globals.css` with theme tokens.
 
 - [ ] **Step 2: Add the required UI components**
 
 ```bash
-npx shadcn@latest add tabs button input label select radio-group
+npx --yes shadcn@latest add tabs button input label select radio-group --yes
 ```
 
 This creates the `src/components/ui/*.tsx` files listed above.
