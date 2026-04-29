@@ -13,6 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Button } from "@/components/ui/button";
 import { isValidAddress, type Chain } from "@/lib/validators";
 
 type Mode = "crypto" | "url";
@@ -84,6 +85,16 @@ export function QrGenerator() {
       backgroundOptions: { color: bgColor },
     });
   }, [activeValue, dotStyle, fgColor, bgColor]);
+
+  const handleDownload = async (extension: "png" | "jpeg" | "svg") => {
+    if (!qrRef.current) return;
+    qrRef.current.update({ width: size, height: size });
+    await qrRef.current.download({
+      name: mode === "crypto" ? `qr-${chain}` : "qr-url",
+      extension,
+    });
+    qrRef.current.update({ width: 320, height: 320 });
+  };
 
   return (
     <div className="mx-auto w-full max-w-xl rounded-2xl border bg-card p-6 shadow-sm">
@@ -222,6 +233,16 @@ export function QrGenerator() {
             </SelectContent>
           </Select>
         </div>
+      </div>
+
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Button onClick={() => handleDownload("png")}>Download PNG</Button>
+        <Button variant="secondary" onClick={() => handleDownload("jpeg")}>
+          Download JPG
+        </Button>
+        <Button variant="outline" onClick={() => handleDownload("svg")}>
+          Download SVG
+        </Button>
       </div>
     </div>
   );
