@@ -6,17 +6,48 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { isValidAddress, type Chain } from "@/lib/validators";
 
 type Mode = "crypto" | "url";
+type DotStyle =
+  | "square"
+  | "dots"
+  | "rounded"
+  | "classy"
+  | "classy-rounded"
+  | "extra-rounded";
+type Size = 256 | 512 | 1024;
 
 const PLACEHOLDER_DATA = "QR Code Generator";
+
+const DOT_STYLES: { value: DotStyle; label: string }[] = [
+  { value: "square", label: "Square" },
+  { value: "dots", label: "Dots" },
+  { value: "rounded", label: "Rounded" },
+  { value: "classy", label: "Classy" },
+  { value: "classy-rounded", label: "Classy Rounded" },
+  { value: "extra-rounded", label: "Extra Rounded" },
+];
+
+const SIZES: Size[] = [256, 512, 1024];
 
 export function QrGenerator() {
   const [mode, setMode] = useState<Mode>("crypto");
   const [chain, setChain] = useState<Chain>("erc");
   const [cryptoValue, setCryptoValue] = useState("");
   const [urlValue, setUrlValue] = useState("");
+
+  const [dotStyle, setDotStyle] = useState<DotStyle>("rounded");
+  const [fgColor, setFgColor] = useState("#000000");
+  const [bgColor, setBgColor] = useState("#ffffff");
+  const [size, setSize] = useState<Size>(512);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const qrRef = useRef<QRCodeStylingType | null>(null);
@@ -34,7 +65,7 @@ export function QrGenerator() {
         height: 320,
         type: "svg",
         data: PLACEHOLDER_DATA,
-        dotsOptions: { color: "#000000", type: "square" },
+        dotsOptions: { color: "#000000", type: "rounded" },
         backgroundOptions: { color: "#ffffff" },
       });
       qr.append(containerRef.current);
@@ -49,8 +80,10 @@ export function QrGenerator() {
     if (!qrRef.current) return;
     qrRef.current.update({
       data: activeValue.length > 0 ? activeValue : PLACEHOLDER_DATA,
+      dotsOptions: { color: fgColor, type: dotStyle },
+      backgroundOptions: { color: bgColor },
     });
-  }, [activeValue]);
+  }, [activeValue, dotStyle, fgColor, bgColor]);
 
   return (
     <div className="mx-auto w-full max-w-xl rounded-2xl border bg-card p-6 shadow-sm">
@@ -126,6 +159,69 @@ export function QrGenerator() {
 
       <div className="mt-6 flex justify-center">
         <div ref={containerRef} className="rounded-xl bg-white p-4 shadow-inner" />
+      </div>
+
+      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div>
+          <Label className="mb-2 block">Dot style</Label>
+          <Select value={dotStyle} onValueChange={(v) => setDotStyle(v as DotStyle)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {DOT_STYLES.map((s) => (
+                <SelectItem key={s.value} value={s.value}>
+                  {s.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div>
+          <Label htmlFor="fg-color" className="mb-2 block">
+            Foreground
+          </Label>
+          <Input
+            id="fg-color"
+            type="color"
+            value={fgColor}
+            onChange={(e) => setFgColor(e.target.value)}
+            className="h-9 p-1"
+          />
+        </div>
+
+        <div>
+          <Label htmlFor="bg-color" className="mb-2 block">
+            Background
+          </Label>
+          <Input
+            id="bg-color"
+            type="color"
+            value={bgColor}
+            onChange={(e) => setBgColor(e.target.value)}
+            className="h-9 p-1"
+          />
+        </div>
+
+        <div>
+          <Label className="mb-2 block">Export size</Label>
+          <Select
+            value={String(size)}
+            onValueChange={(v) => setSize(Number(v) as Size)}
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {SIZES.map((s) => (
+                <SelectItem key={s} value={String(s)}>
+                  {s}px
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
       </div>
     </div>
   );
